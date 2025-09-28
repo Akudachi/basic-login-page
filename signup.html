@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h2>📝 Signup</h2>
+
+    <div class="input-group">
+      <i>👤</i>
+      <input type="text" id="username" placeholder="Username">
+    </div>
+
+    <div class="input-group">
+      <i>📧</i>
+      <input type="email" id="email" placeholder="Email">
+    </div>
+
+    <div class="input-group">
+      <i>📱</i>
+      <input type="text" id="phone" placeholder="Phone">
+    </div>
+
+    <div class="input-group">
+      <i>🔒</i>
+      <input type="password" id="password" placeholder="Password">
+    </div>
+
+    <button id="signupBtn"><span>Signup & Send OTP</span><div class="spinner"></div></button>
+
+    <!-- OTP Section -->
+    <div class="input-group">
+      <i>🔑</i>
+      <input type="text" id="otp" placeholder="Enter OTP">
+    </div>
+
+    <button id="verifyBtn"><span>Verify OTP</span><div class="spinner"></div></button>
+
+    <p id="message"></p>
+    <p>Already have an account? <a href="/">Login here</a></p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

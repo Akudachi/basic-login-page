@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h2>🔐 Login</h2>
+
+    <div class="input-group">
+      <i>📧</i>
+      <input type="email" id="email" placeholder="Enter email">
+    </div>
+
+    <div class="input-group">
+      <i>🔒</i>
+      <input type="password" id="password" placeholder="Enter password">
+    </div>
+
+    <button id="loginBtn"><span>Login</span><div class="spinner"></div></button>
+
+    <p id="message"></p>
+    <p><a href="/forgot">Forgot password?</a></p>
+    <p>Don't have an account? <a href="/signup">Signup here</a></p>
+  </div>
+
+  <script>
+    const loginBtn = document.getElementById("loginBtn");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const message = document.getElementById("message");
+
+    function toggleLoading(button, loading) {
+      const span = button.querySelector("span");
+      const spinner = button.querySelector(".spinner");
+      if(loading){
+        button.disabled = true;
+        span.style.display="none";
+        spinner.style.display="block";
+      }else{
+        button.disabled=false;
+        span.style.display="inline";
+        spinner.style.display="none";
+      }
+    }
+
+    function showMessage(text, success=false){
+      message.textContent = text;
+      message.style.color = success ? "#0f0":"#ff4d4d";
+      message.classList.add("show");
+      setTimeout(()=>message.classList.remove("show"),4000);
+    }
+
+    loginBtn?.addEventListener("click", async ()=>{
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+      if(!email || !password) return showMessage("Enter email & password");
+
+      toggleLoading(loginBtn,true);
+      try{
+        const res = await fetch("/login",{
+          method:"POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({email,password})
+        });
+        const data = await res.json();
+        if(data.ok){
+          showMessage("✅ Login successful",true);
+          setTimeout(()=>window.location.href="/dashboard",1000);
+        }else{
+          showMessage(data.error || "Invalid credentials");
+        }
+      }catch(e){
+        showMessage("⚠️ Server error");
+      }
+      toggleLoading(loginBtn,false);
+    });
+  </script>
+</body>
+</html>

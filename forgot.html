@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Forgot Password</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h2>🔑 Reset Password</h2>
+
+    <div class="input-group">
+      <i>📧</i>
+      <input type="email" id="email" placeholder="Enter email">
+    </div>
+
+    <button id="forgotBtn"><span>Send OTP</span><div class="spinner"></div></button>
+
+    <div class="input-group">
+      <i>🔑</i>
+      <input type="text" id="otp" placeholder="Enter OTP">
+    </div>
+
+    <div class="input-group">
+      <i>🔒</i>
+      <input type="password" id="newPass" placeholder="Enter new password">
+    </div>
+
+    <button id="resetBtn"><span>Reset Password</span><div class="spinner"></div></button>
+
+    <p id="message"></p>
+    <p>Remembered password? <a href="/">Login here</a></p>
+  </div>
+
+  <script>
+    const forgotBtn = document.getElementById("forgotBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const emailInput = document.getElementById("email");
+    const otpInput = document.getElementById("otp");
+    const newPassInput = document.getElementById("newPass");
+    const message = document.getElementById("message");
+
+    function toggleLoading(button, loading){
+      const span = button.querySelector("span");
+      const spinner = button.querySelector(".spinner");
+      if(loading){
+        button.disabled=true;
+        span.style.display="none";
+        spinner.style.display="block";
+      }else{
+        button.disabled=false;
+        span.style.display="inline";
+        spinner.style.display="none";
+      }
+    }
+
+    function showMessage(text,success=false){
+      message.textContent=text;
+      message.style.color = success ? "#0f0":"#ff4d4d";
+      message.classList.add("show");
+      setTimeout(()=>message.classList.remove("show"),4000);
+    }
+
+    forgotBtn?.addEventListener("click",async ()=>{
+      const email=emailInput.value.trim();
+      if(!email) return showMessage("Enter email");
+
+      toggleLoading(forgotBtn,true);
+      try{
+        const res = await fetch("/forgot",{method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email})});
+        const data = await res.json();
+        if(data.ok) showMessage("📩 OTP sent to email",true);
+        else showMessage(data.error||"Error sending OTP");
+      }catch(e){
+        showMessage("⚠️ Server error");
+      }
+      toggleLoading(forgotBtn,false);
+    });
+
+    resetBtn?.addEventListener("click",async ()=>{
+      const email=emailInput.value.trim();
+      const otp=otpInput.value.trim();
+      const newPass=newPassInput.value.trim();
+      if(!email||!otp||!newPass) return showMessage("Fill all fields");
+
+      toggleLoading(resetBtn,true);
+      try{
+        const res = await fetch("/reset-password",{method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email,otp,newPass})});
+        const data = await res.json();
+        if(data.ok){
+          showMessage("✅ Password reset successful",true);
+          setTimeout(()=>window.location.href="/",1500);
+        }else{
+          showMessage(data.error||"Error resetting password");
+        }
+      }catch(e){
+        showMessage("⚠️ Server error");
+      }
+      toggleLoading(resetBtn,false);
+    });
+  </script>
+</body>
+</html>
